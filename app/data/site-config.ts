@@ -10,5 +10,11 @@ export const siteConfig = {
   giftMessage: "Chúc mừng sinh nhật, cô gái anh yêu.",
   giftTitle: "MỘT CHIẾC BÁNH SINH NHẬT DÀNH CHO EM",
   epilogueImage: "/images/our-favorite-photo.jpg",
-  musicSrc: "/audio/our-song.mp3",
+  musicTracks: [
+    { title: "Phải Có Em", artist: "Kaidinh", src: "/audio/our-song.mp3" },
+    { title: "Autumn Breeze", artist: "JIDA ft. Rachel Lim", src: "/audio/autumn-breeze.mp3" },
+    { title: "Em Có Còn Dùng Số Này Không", artist: "Thái Đinh", src: "/audio/em-co-con-dung-so-nay-khong.mp3" },
+    { title: "mộng tình", artist: "GREY D", src: "/audio/mong-tinh.mp3" },
+    { title: "vạn vật như muốn ta bên nhau", artist: "RIO", src: "/audio/van-vat-nhu-muon-ta-ben-nhau.mp3" },
+  ],
 } as const;

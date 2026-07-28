@@ -12,8 +12,8 @@ test("the built story contains a reader-controlled entry point and all four lett
 
   for (const text of [
     "Mở lá thư",
-    "Gửi em của ngày chúng ta mới quen",
-    "Gửi em của hiện tại",
+    "Gửi em yêu của ngày chúng ta mới quen",
+    "Gửi em yêu của hiện tại",
     "Gửi chúng ta của một năm sau",
     "Gửi chúng ta khi đã già",
     "Khép lá thư cuối",
@@ -142,7 +142,7 @@ test("all chapter intros share a stable editorial grid and envelope action group
   const letters = readFileSync("app/data/letters.ts", "utf8");
   const styles = readFileSync("app/globals.css", "utf8");
 
-  assert.match(letters, /introTitleLines: \["Gửi em của", "hiện tại"\]/);
+  assert.match(letters, /introTitleLines: \["Gửi em yêu của", "hiện tại"\]/);
   assert.match(letters, /introTitleLines: \["Gửi chúng ta của", "một năm sau"\]/);
   assert.match(letters, /introTitleLines: \["Gửi chúng ta", "khi đã già"\]/);
   assert.match(source, /className={`story-intro story-intro--\$\{letter\.id\}/);
