@@ -116,6 +116,7 @@ main { min-height:100dvh; }
 .story-intro .story-chapter-copy { position:relative; top:auto; right:auto; bottom:auto; left:auto; grid-column:1; grid-row:1; width:100%; max-width:560px; margin:0; transform:none; text-align:left; align-self:center; }
 .story-sheet-layout .story-copy { position:relative; z-index:2; }
 .story-sheet-layout .story-memory { position:relative; z-index:1; }
+.story-keepsake-column { display:flex; min-width:0; flex-direction:column; align-items:flex-end; }
 .story-intro--reverse .story-chapter-copy { grid-column:2; justify-self:end; }
 .story-intro .story-overline { margin:0 0 12px; }
 .story-intro .story-number { margin:0 0 20px; }
@@ -514,6 +515,7 @@ html:has(.story--old),body:has(.story--old) { background:radial-gradient(circle 
     repeating-linear-gradient(0deg,transparent 0 7px,rgba(79,124,172,.025) 7px 8px);
   box-shadow:0 13px 32px rgba(71,80,115,.08),inset 0 1px rgba(255,255,255,.9);
 }
+.story-keepsake-column .voice-note { width:100%; max-width:380px; margin:24px 0 0; }
 .voice-note::after { content:""; position:absolute; top:0; bottom:0; left:0; width:3px; background:linear-gradient(#e899b1,#a9c7e8); opacity:.72; }
 .voice-note-heading { display:flex; align-items:center; gap:12px; }
 .voice-note-heading > div { min-width:0; }
@@ -542,6 +544,8 @@ html:has(.story--old),body:has(.story--old) { background:radial-gradient(circle 
 .voice-note.is-unavailable .voice-waveform { opacity:.45; }
 
 @media (max-width:760px) {
+  .story-keepsake-column { align-items:stretch; }
+  .story-keepsake-column .voice-note { max-width:none; margin-top:0; }
   .voice-note { margin-top:2rem; padding:16px 15px 15px; }
   .voice-note-player { grid-template-columns:38px minmax(0,1fr); gap:11px; }
   .voice-note time { grid-column:2; margin-top:-8px; text-align:left; }
