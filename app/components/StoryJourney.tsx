@@ -116,7 +116,8 @@ export function StoryJourney({ onBegin, onEpilogue }: { onBegin: () => void; onE
     setCompletedChapters(nextCompletedChapters);
     if (isFinal) {
       const hasCompletedJourney = nextCompletedChapters.size === letters.length;
-      window.setTimeout(onEpilogue, hasCompletedJourney && !reduceMotion ? 1800 : 0);
+      const closingPause = hasCompletedJourney ? (reduceMotion ? 1200 : 1800) : 0;
+      window.setTimeout(onEpilogue, closingPause);
       return;
     }
     const nextChapter = paperChapter + 1;

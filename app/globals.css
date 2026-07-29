@@ -951,7 +951,11 @@ html:has(.story--old),body:has(.story--old) { background:radial-gradient(circle 
     animation:none;
   }
 
-  .story-timeline.is-journey-complete .story-timeline-complete { opacity:1; transform:none; }
+  .story-timeline.is-journey-complete .story-timeline-complete { opacity:1; transform:translateY(0); }
+}
+
+@media (max-width:760px) and (prefers-reduced-motion:reduce) {
+  .story-timeline.is-journey-complete .story-timeline-complete { transform:translate(50%,0); }
 }
 
 /* The keepsake develops like instant film the first time its letter is opened. */
