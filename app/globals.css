@@ -573,7 +573,8 @@ html:has(.story--old),body:has(.story--old) { background:radial-gradient(circle 
   display:flex;
   align-items:center;
   justify-content:center;
-  gap:.04em;
+  gap:0;
+  padding:0;
 }
 
 .story-envelope-letter {
@@ -788,27 +789,31 @@ html:has(.story--old),body:has(.story--old) { background:radial-gradient(circle 
   position:relative;
   z-index:3;
   display:flex;
+  width:100%;
+  height:100%;
   align-items:center;
   justify-content:center;
+  gap:.04em;
+  overflow:visible;
   line-height:1;
   transition:transform .35s cubic-bezier(.22,1,.36,1),filter .35s ease;
 }
 
 .story-seal-initials b {
+  display:block;
+  flex:0 0 auto;
+  padding:0 .06em;
   color:#fff2f6;
-  background:linear-gradient(105deg,#fff7fa 12%,#f8c5d5 38%,#fff 50%,#f2adc3 64%,#fff7fa 88%);
-  background-size:240% 100%;
-  -webkit-background-clip:text;
-  background-clip:text;
-  -webkit-text-fill-color:transparent;
-  font:italic 500 clamp(1.72rem,4.35vw,2rem)/1 var(--font-display),Georgia,serif;
-  letter-spacing:-.08em;
+  -webkit-text-fill-color:currentColor;
+  font:italic 500 clamp(1.65rem,4.1vw,1.9rem)/1 var(--font-display),Georgia,serif;
+  letter-spacing:0;
   text-shadow:0 2px 4px rgba(114,30,64,.16);
   animation:seal-monogram-light 4.2s ease-in-out infinite;
 }
 
 .story-seal-initials b + b {
-  margin-left:-.08em;
+  margin-left:0;
+  padding-right:.12em;
 }
 
 .story-seal-orbit {
@@ -859,8 +864,8 @@ html:has(.story--old),body:has(.story--old) { background:radial-gradient(circle 
 }
 
 @keyframes seal-monogram-light {
-  0%,100% { background-position:100% 50%; }
-  50% { background-position:0% 50%; }
+  0%,100% { filter:brightness(1); text-shadow:0 2px 4px rgba(114,30,64,.16); }
+  50% { filter:brightness(1.13); text-shadow:0 1px 5px rgba(255,235,242,.52),0 2px 5px rgba(114,30,64,.18); }
 }
 
 @keyframes seal-orbit-turn {
