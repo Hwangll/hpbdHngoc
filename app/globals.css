@@ -202,6 +202,27 @@ html:has(.story--old),body:has(.story--old) { background:radial-gradient(circle 
 .story--reading .story-sheet { margin-inline:auto; animation:story-sheet-arrive .46s cubic-bezier(.22,1,.36,1) both; }
 .story--reading.story--hero { height:auto; min-height:100dvh; }
 .story--reading.story--hero .story-stage { display:block; min-height:0; height:auto; }
+
+/* Continuity, tactility, and the small handwritten details that bind the chapters together. */
+.story { transition:background-color 1.2s ease, color 1.2s ease; }
+.chapter-background { transition:opacity 1.2s ease, transform 1.2s cubic-bezier(.22,1,.36,1), background 1.2s ease; }
+.stage-light { transition:inset 1.25s cubic-bezier(.22,1,.36,1), background 1.25s ease, opacity 1.1s ease, transform 1.25s cubic-bezier(.22,1,.36,1); }
+.chapter-memory { position:absolute; z-index:-1; inset:0; opacity:.065; background:var(--memory-image) center/cover no-repeat; filter:saturate(.62) blur(14px); transform:scale(1.12); mask-image:radial-gradient(ellipse at center,black 0%,transparent 70%); transition:opacity 1.2s ease,transform 1.35s cubic-bezier(.22,1,.36,1); }
+.chapter-background--first { --memory-image:url('/images/first-meeting.png'); }.chapter-background--present { --memory-image:url('/images/present.jpg'); }.chapter-background--future { --memory-image:url('/images/future.png'); }.chapter-background--old { --memory-image:url('/images/old-us.png'); }
+.paper-texture { overflow:hidden; isolation:isolate; }
+.paper-texture::after { content:""; position:absolute; z-index:8; inset:0; pointer-events:none; opacity:.038; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='.52'/%3E%3C/svg%3E"); }
+.story-envelope::before { content:""; position:absolute; z-index:7; top:26%; left:8%; width:84%; height:2px; opacity:0; pointer-events:none; background:linear-gradient(90deg,transparent,rgba(255,255,255,.88),transparent); transform:translateX(-85%) rotate(-.5deg); transition:opacity .25s ease,transform .65s cubic-bezier(.22,1,.36,1); }
+.story-envelope:hover::before,.story-envelope:focus-within::before { opacity:.82; transform:translateX(85%) rotate(-.5deg); }
+.story-envelope:hover .story-seal { transform:translate(-50%,-50%) rotate(2deg) scale(1.015); }
+.story-number-stamp { display:inline-block; min-width:2.2ch; color:inherit; font:700 1.18em/1 var(--font-display),Georgia,serif; animation:chapter-stamp .48s .18s cubic-bezier(.22,1,.36,1) both; }
+@keyframes chapter-stamp { 0% { opacity:0; transform:scale(1.24); filter:blur(2px); } 58% { opacity:.84; transform:scale(1.07); filter:blur(.6px); } 100% { opacity:1; transform:scale(1); filter:blur(0); } }
+.story-ink-line { display:block; width:clamp(160px,18vw,260px); height:19px; margin:9px 0 0; overflow:visible; }.story-intro:not(.story-intro--reverse) .story-ink-line { margin-left:0; }.story-intro--reverse .story-ink-line { margin-left:auto; }.story-ink-line path { fill:none; stroke:#668fb9; stroke-width:1.45; stroke-linecap:round; stroke-dasharray:300; stroke-dashoffset:300; opacity:.78; animation:ink-draw .72s .6s ease-out both; }.story-ink-line--present path { stroke:#d76f92; }.story-ink-line--future path { stroke:#a76a9a; }.story-ink-line--old path { stroke:#dfd6c9; }
+@keyframes ink-draw { to { stroke-dashoffset:0; } }
+.chapter-atmosphere__mark { isolation:isolate; }.chapter-atmosphere__mark::selection { background:transparent; }
+.unwritten-page { position:relative; display:grid; min-height:100dvh; place-content:center; justify-items:center; padding:3rem; color:#6b5261; background:linear-gradient(135deg,#f7f2ee,#fffdf9 48%,#f2e8e6); text-align:center; box-shadow:inset 0 0 0 12px rgba(255,255,255,.48); animation:unwritten-arrive .9s cubic-bezier(.22,1,.36,1) both; }.unwritten-page::before { content:""; position:absolute; inset:28px; border:1px solid rgba(161,102,123,.22); pointer-events:none; }.unwritten-page p { margin:0 0 .7rem; color:#8d6879; font:600 .68rem var(--font-body),Arial,sans-serif; letter-spacing:.22em; text-transform:uppercase; }.unwritten-page h1 { margin:0; color:#a34d70; font:500 clamp(3rem,7vw,6.4rem)/.92 var(--font-display),Georgia,serif; letter-spacing:-.06em; }.unwritten-line { width:min(250px,55vw); height:1px; margin:2rem 0 1.65rem; background:linear-gradient(90deg,transparent,#d69aae,transparent); }.unwritten-page strong { opacity:0; color:#6e8bad; font:italic 500 clamp(1.5rem,3vw,2.4rem) var(--font-display),Georgia,serif; animation:unwritten-message .7s 1s ease-out forwards; }.unwritten-page button { margin-top:2.9rem; border:0; color:#9d496c; background:transparent; cursor:pointer; font:italic 1.05rem var(--font-display),Georgia,serif; opacity:0; animation:unwritten-message .6s 1.65s ease-out forwards; }.unwritten-page button span { margin-left:.35rem; }.unwritten-page button:hover { color:#6f8ead; }
+@keyframes unwritten-arrive { from { opacity:0; transform:scale(1.015); } to { opacity:1; transform:scale(1); } } @keyframes unwritten-message { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+@media (max-width:760px) { .chapter-memory { opacity:.047; filter:saturate(.62) blur(11px); }.story-ink-line { margin-inline:auto !important; }.unwritten-page { min-height:100svh; padding:2rem; }.unwritten-page::before { inset:16px; } }
+@media (prefers-reduced-motion:reduce) { .chapter-background,.stage-light,.chapter-memory,.story-envelope::before { transition:none; }.story-number-stamp,.story-ink-line path,.unwritten-page,.unwritten-page strong,.unwritten-page button { animation:none; opacity:1; } }
 @keyframes story-sheet-arrive { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }
 
 /* Anchor the wax seal to the center of the visible envelope face, not its staging box. */
@@ -352,7 +373,7 @@ html:has(.story--old),body:has(.story--old) { background:radial-gradient(circle 
 .epilogue-quote,
 .cake-gift-message,
 .cake-gift-hint {
-  font-family:var(--font-handwriting),cursive;
+  font-family:var(--font-display),Georgia,serif;
 }
 
 /* Keep the letter's breathing room, but bring its keepsake closer to the copy. */
@@ -365,7 +386,7 @@ html:has(.story--old),body:has(.story--old) { background:radial-gradient(circle 
   translate:-50% 0;
   white-space:nowrap;
   font-size:clamp(2.1rem,4.6vw,6.5rem);
-  font-family:var(--font-handwriting),cursive;
+  font-family:var(--font-display),Georgia,serif;
   font-style:italic;
   font-weight:500;
   letter-spacing:-.035em;
