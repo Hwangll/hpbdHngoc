@@ -6,7 +6,7 @@ export const siteConfig = {
   currentBirthdayDisplay: "30.07.2026",
   nextBirthday: "2027-07-30",
   nextBirthdayDisplay: "30.07.2027",
-  coupleInitials: "H & N",
+  coupleInitials: "X & H",
   giftMessage: "Chúc mừng sinh nhật, cô gái anh yêu.",
   giftTitle: "MỘT CHIẾC BÁNH SINH NHẬT DÀNH CHO EM",
   epilogueImage: "/images/our-favorite-photo.jpg",

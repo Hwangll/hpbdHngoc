@@ -7,7 +7,7 @@ import { ChapterStageLighting } from "./ChapterStageLighting";
 import { letters, promises, type Letter } from "../data/letters";
 import { siteConfig } from "../data/site-config";
 
-type AnimationState = "chapterIntro" | "closed" | "reading";
+type AnimationState = "chapterIntro" | "closed" | "opening" | "reading";
 
 const timelineItems = ["Mới quen", "Hôm nay", "Một năm sau", "Mai này"] as const;
 
@@ -21,8 +21,8 @@ function playStorySound(effect: "seal" | "paper" | "stamp" | "fold") {
 }
 
 function Envelope({ onOpen, label }: { onOpen: () => void; label: string }) {
-  const [firstInitial = "H", secondInitial = "N"] = siteConfig.coupleInitials.split("&").map((initial) => initial.trim());
-  return <div className="story-envelope paper-texture" aria-label={label}><div className="story-envelope-back" /><div className="story-envelope-front" /><div className="story-flap" /><button className="story-seal" type="button" onClick={onOpen} aria-label={label}><span>{firstInitial}</span><small>{secondInitial}</small></button></div>;
+  const [firstInitial = "X", secondInitial = "H"] = siteConfig.coupleInitials.split("&").map((initial) => initial.trim());
+  return <div className="story-envelope paper-texture" aria-label={label}><div className="story-envelope-back" /><div className="story-envelope-letter" aria-hidden="true"><span>Gửi em</span><i /><i /><i /></div><div className="story-envelope-front" /><div className="story-flap" /><button className="story-seal" type="button" onClick={onOpen} aria-label={label}><span>{firstInitial}</span><span>{secondInitial}</span></button></div>;
 }
 
 function OpenLetterButton({ className, onOpen, reduceMotion }: { className: string; onOpen: () => void; reduceMotion: boolean | null }) {
@@ -59,7 +59,8 @@ export function StoryJourney({ onBegin, onEpilogue }: { onBegin: () => void; onE
   const chapterLetter = letters[chapter];
   const paperLetter = letters[paperChapter];
   const isReading = state === "reading";
-  const isIntro = state === "chapterIntro" || state === "closed";
+  const canOpen = state === "chapterIntro" || state === "closed";
+  const isIntro = canOpen || state === "opening";
   const isFinal = paperChapter === letters.length - 1;
 
   useEffect(() => {
@@ -68,13 +69,27 @@ export function StoryJourney({ onBegin, onEpilogue }: { onBegin: () => void; onE
     return () => cancelAnimationFrame(frame);
   }, [chapter, state]);
 
+  useEffect(() => {
+    if (state !== "opening") return;
+    const paperSound = window.setTimeout(() => playStorySound("paper"), 360);
+    const revealLetter = window.setTimeout(() => setState("reading"), 1320);
+    return () => {
+      window.clearTimeout(paperSound);
+      window.clearTimeout(revealLetter);
+    };
+  }, [state]);
+
   const openLetter = () => {
-    if (!isIntro) return;
+    if (!canOpen) return;
     onBegin();
     playStorySound("seal");
-    window.setTimeout(() => playStorySound("paper"), 220);
     setPaperChapter(chapter);
-    setState("reading");
+    if (reduceMotion) {
+      playStorySound("paper");
+      setState("reading");
+      return;
+    }
+    setState("opening");
   };
 
   const closeLetter = () => {
