@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { siteConfig } from "../data/site-config";
+import { playStorySound } from "../lib/story-sound";
 
 const confetti = Array.from({ length: 22 }, (_, index) => ({
   left: `${(index * 31) % 88 + 6}%`,
@@ -12,7 +13,8 @@ const confetti = Array.from({ length: 22 }, (_, index) => ({
 
 export function GiftModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [blownOut, setBlownOut] = useState(false);
-  const closeGift = () => { setBlownOut(false); onClose(); };
+  const closeGift = () => { playStorySound("tap"); setBlownOut(false); onClose(); };
+  const blowOutCandles = () => { playStorySound("candle"); setBlownOut(true); };
 
   return (
     <AnimatePresence>
@@ -24,7 +26,7 @@ export function GiftModal({ open, onClose }: { open: boolean; onClose: () => voi
               <p className="tiny-label">một điều ngọt ngào dành riêng cho em</p>
               <h2 id="gift-title">{siteConfig.giftTitle}</h2>
               <p className="cake-gift-message">{siteConfig.giftMessage}</p>
-              <button className="birthday-cake" type="button" onClick={() => setBlownOut(true)} aria-label="Thổi nến" disabled={blownOut}>
+              <button className="birthday-cake" type="button" onClick={blowOutCandles} aria-label="Thổi nến" disabled={blownOut}>
                 <span className="cake-candle cake-candle--two"><i className="candle-flame" /></span>
                 <span className="cake-candle cake-candle--four"><i className="candle-flame" /></span>
                 <span className="cake-top"><i /><i /><i /><i /></span>

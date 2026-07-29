@@ -7,6 +7,7 @@ import { ChapterStageLighting } from "./ChapterStageLighting";
 import { VoiceNote } from "./VoiceNote";
 import { letters, promises, type Letter } from "../data/letters";
 import { siteConfig } from "../data/site-config";
+import { playStorySound } from "../lib/story-sound";
 
 type AnimationState = "chapterIntro" | "closed" | "opening" | "reading" | "closing";
 
@@ -22,10 +23,6 @@ const envelopePeekLines: Record<Letter["id"], string> = {
 function MemoryFrame({ letter, isDeveloping }: { letter: Letter; isDeveloping: boolean }) {
   const isPhotoMemory = letter.id === "first" || letter.id === "present" || letter.id === "future" || letter.id === "old";
   return <figure className={`story-memory story-memory--${letter.id}${isDeveloping ? " is-developing" : ""}`} aria-busy={isDeveloping || undefined}><div className={`story-memory-art${isPhotoMemory ? " story-memory-art--photo" : ""}`}>{isPhotoMemory ? <img src={letter.image} alt={letter.caption} /> : <><i /><i /><i /><span aria-hidden="true">{letter.number}</span></>}</div><figcaption>{letter.caption}</figcaption></figure>;
-}
-
-function playStorySound(effect: "seal" | "paper" | "stamp" | "fold") {
-  window.dispatchEvent(new CustomEvent("story-sfx", { detail: effect }));
 }
 
 function Envelope({ onOpen, label, peekLine }: { onOpen: () => void; label: string; peekLine: string }) {
@@ -170,7 +167,7 @@ export function StoryJourney({ onBegin, onEpilogue }: { onBegin: () => void; onE
     }, reduceMotion ? 120 : 680);
   };
 
-  const goToChapter = (nextChapter: number) => { if (nextChapter === chapter) return; window.scrollTo({ top: 0, behavior: "auto" }); setChapter(nextChapter); setState("chapterIntro"); };
+  const goToChapter = (nextChapter: number) => { if (nextChapter === chapter) return; playStorySound("switch"); window.scrollTo({ top: 0, behavior: "auto" }); setChapter(nextChapter); setState("chapterIntro"); };
 
   return <section className={`story story--${chapterLetter.id} story--${state} ${state === "closing" ? "story--reading" : ""} ${chapter === 0 ? "story--hero" : ""}`} aria-label="Bức thư xuyên thời gian">
     <div className="story-light" aria-hidden="true" /><div className="story-grain" aria-hidden="true" /><div className="story-stars" aria-hidden="true"><i /><i /><i /><i /></div>

@@ -5,6 +5,7 @@ import { FinalEpilogue } from "./components/FinalEpilogue";
 import { MusicControl } from "./components/MusicControl";
 import { StoryJourney } from "./components/StoryJourney";
 import { siteConfig } from "./data/site-config";
+import { playStorySound } from "./lib/story-sound";
 
 function UnwrittenPage({ onContinue }: { onContinue: () => void }) {
   return (
@@ -26,7 +27,7 @@ function UnwrittenPage({ onContinue }: { onContinue: () => void }) {
           <p>Mỗi ngày bên em sẽ là một dòng mới —<br />dịu dàng, vụng về, nhưng là của riêng hai đứa.</p>
           <span aria-hidden="true">”</span>
         </div>
-        <button type="button" onClick={onContinue}>
+        <button type="button" onClick={() => { playStorySound("chime"); onContinue(); }}>
           <span className="unwritten-button-label">Viết tiếp cùng anh</span>
           <span className="unwritten-button-arrow" aria-hidden="true">→</span>
         </button>
@@ -44,7 +45,7 @@ export default function Home() {
   return (
     <main>
       <MusicControl shouldStart={started} />
-      {ending === "epilogue" ? <FinalEpilogue onRestart={() => { setJourneyKey((key) => key + 1); setEnding("journey"); }} /> : ending === "unwritten" ? <UnwrittenPage onContinue={() => setEnding("epilogue")} /> : <StoryJourney key={journeyKey} onBegin={() => setStarted(true)} onEpilogue={() => setEnding("unwritten")} />}
+      {ending === "epilogue" ? <FinalEpilogue onRestart={() => { playStorySound("restart"); setJourneyKey((key) => key + 1); setEnding("journey"); }} /> : ending === "unwritten" ? <UnwrittenPage onContinue={() => setEnding("epilogue")} /> : <StoryJourney key={journeyKey} onBegin={() => setStarted(true)} onEpilogue={() => setEnding("unwritten")} />}
     </main>
   );
 }
