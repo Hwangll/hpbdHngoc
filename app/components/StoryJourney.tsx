@@ -62,9 +62,11 @@ export function StoryJourney({ onBegin, onEpilogue }: { onBegin: () => void; onE
   const [chapter, setChapter] = useState(0);
   const [paperChapter, setPaperChapter] = useState(0);
   const [state, setState] = useState<AnimationState>("chapterIntro");
+  const [isNearLetterEnd, setIsNearLetterEnd] = useState(false);
   const [completedChapters, setCompletedChapters] = useState<Set<number>>(() => new Set());
   const [developingMemory, setDevelopingMemory] = useState<Letter["id"] | null>(null);
   const developedMemories = useRef(new Set<Letter["id"]>());
+  const sheetRef = useRef<HTMLElement>(null);
   const reduceMotion = useReducedMotion();
   const chapterLetter = letters[chapter];
   const paperLetter = letters[paperChapter];
@@ -94,6 +96,33 @@ export function StoryJourney({ onBegin, onEpilogue }: { onBegin: () => void; onE
     const finishDeveloping = window.setTimeout(() => setDevelopingMemory(null), 1700);
     return () => window.clearTimeout(finishDeveloping);
   }, [developingMemory, paperLetter.id, state]);
+
+  useEffect(() => {
+    if (!isReading) {
+      setIsNearLetterEnd(false);
+      return;
+    }
+
+    let frame = 0;
+    const updateEndCue = () => {
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => {
+        const sheet = sheetRef.current;
+        if (!sheet) return;
+        const distanceToEnd = sheet.getBoundingClientRect().bottom - window.innerHeight;
+        setIsNearLetterEnd(distanceToEnd <= Math.min(280, window.innerHeight * 0.28));
+      });
+    };
+
+    updateEndCue();
+    window.addEventListener("scroll", updateEndCue, { passive: true });
+    window.addEventListener("resize", updateEndCue);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", updateEndCue);
+      window.removeEventListener("resize", updateEndCue);
+    };
+  }, [isReading, paperChapter]);
 
   const openLetter = () => {
     if (!canOpen) return;
@@ -148,7 +177,29 @@ export function StoryJourney({ onBegin, onEpilogue }: { onBegin: () => void; onE
     <div className="story-stage">
       {isIntro && <svg className="story-time-thread" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="time-thread-gradient" x1="0%" x2="100%"><stop stopColor="#79abd5" /><stop offset="1" stopColor="#d98fa3" /></linearGradient></defs><path d={`M 942 300 C 780 270, 620 360, ${chapterLetter.id === "present" || chapterLetter.id === "old" ? 265 : 735} 305`} /></svg>}
       {isIntro && <ChapterIntro letter={chapterLetter} chapter={chapter} isIntro={isIntro} onOpen={openLetter} reduceMotion={reduceMotion} />}
-      <div className="story-sheet-shell"><article className="story-sheet paper-texture" aria-live="polite"><div className="story-sheet-content"><div className="story-sheet-meta"><span>THƯ SỐ {paperLetter.number}</span><span>{paperLetter.headerNote ?? paperLetter.subtitle}</span></div><div className="story-sheet-layout"><div className="story-copy"><p className="story-overline">{paperLetter.eyebrow}</p><h2>{paperLetter.title}</h2>{paperChapter === 1 && <p className="story-birthday">{paperLetter.birthdayLine ?? `Happy Birthday, ${siteConfig.girlfriendName.startsWith("[") ? "em" : siteConfig.girlfriendName}`}</p>}<div className="story-letter-body">{paperLetter.content.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}{paperLetter.accent && <p className="story-accent">{paperLetter.accent}</p>}{paperChapter === 2 && <div className="story-promises"><span>MỞ LẠI NGÀY <b>{siteConfig.nextBirthdayDisplay}</b></span>{promises.map((promise) => <p key={promise}>— {promise}</p>)}</div>}</div>{isFinal && paperLetter.finalQuote && <><blockquote className="story-final-quote">“{paperLetter.finalQuote}”</blockquote><div className="story-signature"><span>Yêu em,</span><b>{paperLetter.signature ?? "H."}</b><small>30 tháng 7, 2026</small></div></>}<div className="story-actions"><button className="story-next" type="button" onClick={closeLetter}>{isFinal ? "Khép lá thư cuối" : "Khép lá thư này"} <span>→</span></button></div></div><div className="story-keepsake-column"><MemoryFrame letter={paperLetter} isDeveloping={isReading && developingMemory === paperLetter.id} />{paperChapter === 1 && <VoiceNote src={siteConfig.voiceNoteSrc} />}</div></div></div></article></div>
+      <div className="story-sheet-shell">
+        <article ref={sheetRef} className={`story-sheet paper-texture${isNearLetterEnd ? " is-near-end" : ""}`} aria-live="polite">
+          <div className="story-sheet-content">
+            <div className="story-sheet-meta"><span>THƯ SỐ {paperLetter.number}</span><span>{paperLetter.headerNote ?? paperLetter.subtitle}</span></div>
+            <div className="story-sheet-layout">
+              <div className="story-copy">
+                <p className="story-overline">{paperLetter.eyebrow}</p>
+                <h2>{paperLetter.title}</h2>
+                {paperChapter === 1 && <p className="story-birthday">{paperLetter.birthdayLine ?? `Happy Birthday, ${siteConfig.girlfriendName.startsWith("[") ? "em" : siteConfig.girlfriendName}`}</p>}
+                <div className="story-letter-body">
+                  {paperLetter.content.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+                  {paperLetter.accent && <p className="story-accent">{paperLetter.accent}</p>}
+                  {paperChapter === 2 && <div className="story-promises"><span>MỞ LẠI NGÀY <b>{siteConfig.nextBirthdayDisplay}</b></span>{promises.map((promise) => <p key={promise}>— {promise}</p>)}</div>}
+                </div>
+                {isFinal && paperLetter.finalQuote && <><blockquote className="story-final-quote">“{paperLetter.finalQuote}”</blockquote><div className="story-signature"><span>Yêu em,</span><b>{paperLetter.signature ?? "H."}</b><small>30 tháng 7, 2026</small></div></>}
+              </div>
+              <div className="story-keepsake-column"><MemoryFrame letter={paperLetter} isDeveloping={isReading && developingMemory === paperLetter.id} />{paperChapter === 1 && <VoiceNote src={siteConfig.voiceNoteSrc} />}</div>
+            </div>
+          </div>
+          <button className="story-close-cue" type="button" onClick={closeLetter} tabIndex={isNearLetterEnd ? 0 : -1} aria-hidden={!isNearLetterEnd} aria-label={isFinal ? "Khép lá thư cuối" : "Khép lá thư"}>Khép lá thư <span aria-hidden="true">→</span></button>
+          <div className="story-sheet-curl" aria-hidden="true" />
+        </article>
+      </div>
     </div>
   </section>;
 }

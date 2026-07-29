@@ -1306,3 +1306,89 @@ html:has(.story--old),body:has(.story--old) { background:radial-gradient(circle 
     opacity:0;
   }
 }
+
+/* Near the end of each letter, the paper quietly lifts at its lower-right corner. */
+.story--reading .story-sheet {
+  padding-bottom:clamp(6.5rem,8vw,8rem);
+  transition:box-shadow .6s cubic-bezier(.22,1,.36,1);
+}
+
+.story--reading .story-sheet.is-near-end {
+  box-shadow:
+    0 34px 86px rgba(36,59,83,.17),
+    0 11px 28px rgba(217,143,163,.12);
+}
+
+.story-close-cue {
+  position:absolute;
+  z-index:4;
+  right:clamp(2.8rem,4.5vw,4.8rem);
+  bottom:clamp(1.55rem,2.5vw,2.35rem);
+  border:0;
+  padding:7px 0;
+  color:#9f4268;
+  background:transparent;
+  cursor:pointer;
+  font:italic 500 clamp(1.05rem,1.4vw,1.35rem) var(--font-display),Georgia,serif;
+  opacity:0;
+  transform:translateY(7px);
+  pointer-events:none;
+  transition:
+    opacity .42s ease,
+    transform .55s cubic-bezier(.22,1,.36,1),
+    color .2s ease;
+}
+
+.story-close-cue span {
+  display:inline-block;
+  margin-left:7px;
+  font-style:normal;
+  transition:transform .2s ease;
+}
+
+.story-close-cue:hover { color:#b34c75; }
+.story-close-cue:hover span { transform:translateX(4px); }
+
+.story-sheet.is-near-end .story-close-cue {
+  opacity:1;
+  transform:translateY(0);
+  pointer-events:auto;
+}
+
+.story-sheet-curl {
+  --curl-size:18px;
+  position:absolute;
+  z-index:3;
+  right:-1px;
+  bottom:-1px;
+  width:var(--curl-size);
+  height:var(--curl-size);
+  clip-path:polygon(100% 0,100% 100%,0 100%);
+  background:linear-gradient(135deg,rgba(193,208,221,.3) 0 43%,#f2e9e8 49%,#fffdfb 72%);
+  opacity:0;
+  transform:scale(.35) translate(-1px,-1px);
+  transform-origin:100% 100%;
+  filter:drop-shadow(-3px -3px 3px rgba(36,59,83,.12));
+  pointer-events:none;
+  transition:opacity .35s ease,transform .58s cubic-bezier(.22,1,.36,1);
+}
+
+.story-sheet.is-near-end .story-sheet-curl {
+  opacity:1;
+  transform:scale(1) translate(-1px,-1px);
+}
+
+@media (max-width:760px) {
+  .story--reading .story-sheet { padding-bottom:84px; }
+  .story-close-cue { right:34px; bottom:23px; font-size:1.08rem; }
+  .story-sheet-curl { --curl-size:16px; }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .story--reading .story-sheet,
+  .story-close-cue,
+  .story-close-cue span,
+  .story-sheet-curl {
+    transition:none;
+  }
+}
