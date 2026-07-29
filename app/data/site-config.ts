@@ -12,6 +12,7 @@ export const siteConfig = {
   giftMessage: "Chúc mừng sinh nhật, cô gái anh yêu.",
   giftTitle: "MỘT CHIẾC BÁNH SINH NHẬT DÀNH CHO EM",
   epilogueImage: "/images/our-favorite-photo.jpg",
+  voiceNoteSrc: "/audio/voice-note.mp3",
   musicTracks: [
     { title: "Phải Có Em", artist: "Kaidinh", src: "/audio/our-song.mp3" },
     { title: "Autumn Breeze", artist: "JIDA ft. Rachel Lim", src: "/audio/autumn-breeze.mp3" },

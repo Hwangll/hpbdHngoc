@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { siteConfig } from "../data/site-config";
 
 export function MusicControl({ shouldStart }: { shouldStart: boolean }) {
-  const audioRef = useRef<HTMLAudioElement>(null); const audioContext = useRef<AudioContext | null>(null); const [playing, setPlaying] = useState(false); const [trackIndex, setTrackIndex] = useState(0); const [shouldPlay, setShouldPlay] = useState(false); const [soundEnabled, setSoundEnabled] = useState(true);
+  const audioRef = useRef<HTMLAudioElement>(null); const audioContext = useRef<AudioContext | null>(null); const resumeAfterVoice = useRef(false); const [playing, setPlaying] = useState(false); const [trackIndex, setTrackIndex] = useState(0); const [shouldPlay, setShouldPlay] = useState(false); const [soundEnabled, setSoundEnabled] = useState(true);
   const track = siteConfig.musicTracks[trackIndex];
   useEffect(() => { if (audioRef.current) audioRef.current.volume = 0.55; }, []);
   useEffect(() => { if (!shouldStart) return; const timer = window.setTimeout(() => setShouldPlay(true), 0); return () => window.clearTimeout(timer); }, [shouldStart]);
@@ -23,6 +23,25 @@ export function MusicControl({ shouldStart }: { shouldStart: boolean }) {
     };
     window.addEventListener("story-sfx", sound); return () => window.removeEventListener("story-sfx", sound);
   }, [soundEnabled]);
+  useEffect(() => {
+    const handleVoiceNote = (event: Event) => {
+      const audio = audioRef.current;
+      if (!audio) return;
+      const voiceIsPlaying = (event as CustomEvent<boolean>).detail;
+      if (voiceIsPlaying) {
+        resumeAfterVoice.current = !audio.paused;
+        audio.pause();
+      } else if (resumeAfterVoice.current) {
+        resumeAfterVoice.current = false;
+        audio.play().catch(() => {
+          setPlaying(false);
+          setShouldPlay(false);
+        });
+      }
+    };
+    window.addEventListener("voice-note-playback", handleVoiceNote);
+    return () => window.removeEventListener("voice-note-playback", handleVoiceNote);
+  }, []);
   useEffect(() => { const audio = audioRef.current; if (shouldPlay && audio) audio.play().catch(() => { setPlaying(false); setShouldPlay(false); }); }, [shouldPlay, trackIndex]);
   const changeTrack = (direction: -1 | 1) => { setTrackIndex((index) => (index + direction + siteConfig.musicTracks.length) % siteConfig.musicTracks.length); setShouldPlay(true); };
   const toggle = () => { const audio = audioRef.current; if (!audio) return; if (audio.paused) { setSoundEnabled(true); setShouldPlay(true); } else { audio.pause(); setShouldPlay(false); setSoundEnabled(false); } };
