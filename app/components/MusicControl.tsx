@@ -7,7 +7,7 @@ import { playStorySound, type StorySoundEffect } from "../lib/story-sound";
 export function MusicControl({ shouldStart }: { shouldStart: boolean }) {
   const audioRef = useRef<HTMLAudioElement>(null); const audioContext = useRef<AudioContext | null>(null); const resumeAfterVoice = useRef(false); const [playing, setPlaying] = useState(false); const [trackIndex, setTrackIndex] = useState(0); const [shouldPlay, setShouldPlay] = useState(false); const [soundEnabled, setSoundEnabled] = useState(true);
   const track = siteConfig.musicTracks[trackIndex];
-  useEffect(() => { if (audioRef.current) audioRef.current.volume = 0.55; }, []);
+  useEffect(() => { if (audioRef.current) audioRef.current.volume = 0.26; }, []);
   useEffect(() => { if (!shouldStart) return; const timer = window.setTimeout(() => setShouldPlay(true), 0); return () => window.clearTimeout(timer); }, [shouldStart]);
   useEffect(() => {
     const sound = (event: Event) => {
