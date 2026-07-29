@@ -507,12 +507,7 @@ html:has(.story--old),body:has(.story--old) { background:radial-gradient(circle 
   box-shadow:inset 0 0 0 1px rgba(150,47,86,.12);
 }
 
-.story-seal span {
-  font-size:clamp(1.72rem,4.35vw,2rem);
-  font-weight:400;
-  line-height:1;
-  text-shadow:0 1px 2px rgba(126,35,71,.18);
-}
+.story-seal > span { font-size:inherit; }
 
 .story-seal small {
   font-size:.78rem;
@@ -723,6 +718,103 @@ html:has(.story--old),body:has(.story--old) { background:radial-gradient(circle 
   }
 }
 
+/* The XH mark reads like a tiny engraved monogram; its hidden inscription appears on hover. */
+.story--chapterIntro .story-seal,
+.story--closed .story-seal {
+  overflow:visible;
+}
+
+.story-seal-initials {
+  position:relative;
+  z-index:3;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  line-height:1;
+  transition:transform .35s cubic-bezier(.22,1,.36,1),filter .35s ease;
+}
+
+.story-seal-initials b {
+  color:#fff2f6;
+  background:linear-gradient(105deg,#fff7fa 12%,#f8c5d5 38%,#fff 50%,#f2adc3 64%,#fff7fa 88%);
+  background-size:240% 100%;
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  font:italic 500 clamp(1.72rem,4.35vw,2rem)/1 var(--font-display),Georgia,serif;
+  letter-spacing:-.08em;
+  text-shadow:0 2px 4px rgba(114,30,64,.16);
+  animation:seal-monogram-light 4.2s ease-in-out infinite;
+}
+
+.story-seal-initials b + b {
+  margin-left:-.08em;
+}
+
+.story-seal-orbit {
+  position:absolute !important;
+  z-index:4 !important;
+  top:50%;
+  left:50%;
+  width:1px;
+  height:1px;
+  opacity:0;
+  color:rgba(144,58,92,.82);
+  pointer-events:none;
+  transform:scale(.84) rotate(-9deg);
+  transition:opacity .42s ease,transform .55s cubic-bezier(.22,1,.36,1);
+}
+
+.story-seal-orbit i {
+  position:absolute;
+  top:0;
+  left:0;
+  width:.64em;
+  color:inherit;
+  font:600 .52rem/1 var(--font-body),Arial,sans-serif;
+  font-style:normal;
+  letter-spacing:0;
+  text-align:center;
+  text-shadow:0 1px 7px rgba(255,255,255,.92),0 1px 11px rgba(150,57,94,.28);
+  transform:rotate(var(--orbit-angle)) translateY(-3.72rem);
+  transform-origin:50% 50%;
+}
+
+.story-seal:hover .story-seal-initials,
+.story-seal:focus-visible .story-seal-initials {
+  filter:drop-shadow(0 2px 5px rgba(255,231,240,.55));
+  transform:scale(1.055);
+}
+
+.story-seal:hover .story-seal-orbit,
+.story-seal:focus-visible .story-seal-orbit {
+  opacity:.78;
+  transform:scale(1) rotate(0deg);
+  animation:seal-orbit-turn 16s .5s linear infinite;
+}
+
+.story--opening .story-seal-orbit {
+  opacity:0 !important;
+  animation:none !important;
+}
+
+@keyframes seal-monogram-light {
+  0%,100% { background-position:100% 50%; }
+  50% { background-position:0% 50%; }
+}
+
+@keyframes seal-orbit-turn {
+  to { transform:scale(1) rotate(360deg); }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .story-seal-initials b,
+  .story-seal:hover .story-seal-orbit,
+  .story-seal:focus-visible .story-seal-orbit {
+    animation:none;
+  }
+}
+
 /* Each closed letter leaves a wax mark and extends the ink thread forward. */
 .story-timeline button::after {
   content:"";
@@ -860,4 +952,112 @@ html:has(.story--old),body:has(.story--old) { background:radial-gradient(circle 
   }
 
   .story-timeline.is-journey-complete .story-timeline-complete { opacity:1; transform:none; }
+}
+
+/* The keepsake develops like instant film the first time its letter is opened. */
+.story-memory { --memory-tilt:2deg; }
+.story-memory--present { --memory-tilt:-2deg; }
+
+.story-memory.is-developing {
+  animation:memory-frame-arrival 1.65s cubic-bezier(.22,1,.36,1) both;
+}
+
+.story-memory.is-developing .story-memory-art--photo {
+  isolation:isolate;
+  background:#fffdfb;
+}
+
+.story-memory.is-developing .story-memory-art--photo img {
+  animation:memory-image-develop 1.65s cubic-bezier(.2,.7,.2,1) both;
+}
+
+.story-memory.is-developing .story-memory-art--photo::before,
+.story-memory.is-developing .story-memory-art--photo::after {
+  content:"";
+  position:absolute;
+  z-index:2;
+  inset:0;
+  display:block;
+  width:auto;
+  height:auto;
+  border-radius:0;
+  pointer-events:none;
+}
+
+.story-memory.is-developing .story-memory-art--photo::before {
+  background:
+    radial-gradient(circle at 18% 24%,rgba(93,165,218,.88),transparent 47%),
+    radial-gradient(circle at 82% 74%,rgba(235,126,167,.82),transparent 52%);
+  mix-blend-mode:color;
+  opacity:0;
+  animation:memory-dyes-emerge 1.65s ease-out both;
+}
+
+.story-memory.is-developing .story-memory-art--photo::after {
+  z-index:3;
+  background:#fffdfb;
+  opacity:0;
+  animation:memory-white-veil 1.65s cubic-bezier(.25,.65,.3,1) both;
+}
+
+.story-memory.is-developing figcaption {
+  animation:memory-caption-write 1.65s cubic-bezier(.22,1,.36,1) both;
+}
+
+@keyframes memory-frame-arrival {
+  0% { opacity:0; transform:rotate(var(--memory-tilt)) translateY(8px) scale(.985); box-shadow:0 0 0 rgba(57,92,124,0); }
+  16% { opacity:1; }
+  100% { opacity:1; transform:rotate(var(--memory-tilt)) translateY(0) scale(1); box-shadow:10px 18px 32px rgba(57,92,124,.16); }
+}
+
+@keyframes memory-image-develop {
+  0%,18% { opacity:0; filter:blur(12px) brightness(1.9) contrast(.65) saturate(0); transform:scale(1.035); }
+  36% { opacity:.26; filter:blur(8px) brightness(1.65) contrast(.72) saturate(.05); }
+  62% { opacity:.78; filter:blur(2.5px) brightness(1.2) contrast(.9) saturate(.42); }
+  84% { opacity:.96; filter:blur(.45px) brightness(1.04) contrast(.98) saturate(.86); }
+  100% { opacity:1; filter:blur(0) brightness(1) contrast(1) saturate(1); transform:scale(1); }
+}
+
+@keyframes memory-white-veil {
+  0%,20% { opacity:1; }
+  44% { opacity:.76; }
+  72% { opacity:.16; }
+  100% { opacity:0; }
+}
+
+@keyframes memory-dyes-emerge {
+  0%,25% { opacity:0; }
+  52% { opacity:.62; }
+  78% { opacity:.22; }
+  100% { opacity:0; }
+}
+
+@keyframes memory-caption-write {
+  0%,73% { opacity:0; clip-path:inset(0 100% 0 0); transform:translateY(4px); }
+  100% { opacity:1; clip-path:inset(0 0 0 0); transform:translateY(0); }
+}
+
+@media (max-width:760px) {
+  .story-sheet-layout .story-memory {
+    display:block;
+    order:-1;
+    width:min(82vw,300px);
+    margin:0 auto 8px;
+    justify-self:center;
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .story-memory.is-developing,
+  .story-memory.is-developing .story-memory-art--photo img,
+  .story-memory.is-developing .story-memory-art--photo::before,
+  .story-memory.is-developing .story-memory-art--photo::after,
+  .story-memory.is-developing figcaption {
+    animation:none;
+  }
+
+  .story-memory.is-developing .story-memory-art--photo::before,
+  .story-memory.is-developing .story-memory-art--photo::after {
+    opacity:0;
+  }
 }

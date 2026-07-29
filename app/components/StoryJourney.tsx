@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { ChapterAtmosphere } from "./ChapterAtmosphere";
 import { ChapterStageLighting } from "./ChapterStageLighting";
@@ -10,10 +10,11 @@ import { siteConfig } from "../data/site-config";
 type AnimationState = "chapterIntro" | "closed" | "opening" | "reading";
 
 const timelineItems = ["Mới quen", "Hôm nay", "Một năm sau", "Mai này"] as const;
+const sealOrbitText = "From H, through every time.";
 
-function MemoryFrame({ letter }: { letter: Letter }) {
+function MemoryFrame({ letter, isDeveloping }: { letter: Letter; isDeveloping: boolean }) {
   const isPhotoMemory = letter.id === "first" || letter.id === "present" || letter.id === "future" || letter.id === "old";
-  return <figure className={`story-memory story-memory--${letter.id}`}><div className={`story-memory-art${isPhotoMemory ? " story-memory-art--photo" : ""}`}>{isPhotoMemory ? <img src={letter.image} alt={letter.caption} /> : <><i /><i /><i /><span aria-hidden="true">{letter.number}</span></>}</div><figcaption>{letter.caption}</figcaption></figure>;
+  return <figure className={`story-memory story-memory--${letter.id}${isDeveloping ? " is-developing" : ""}`} aria-busy={isDeveloping || undefined}><div className={`story-memory-art${isPhotoMemory ? " story-memory-art--photo" : ""}`}>{isPhotoMemory ? <img src={letter.image} alt={letter.caption} /> : <><i /><i /><i /><span aria-hidden="true">{letter.number}</span></>}</div><figcaption>{letter.caption}</figcaption></figure>;
 }
 
 function playStorySound(effect: "seal" | "paper" | "stamp" | "fold") {
@@ -22,7 +23,7 @@ function playStorySound(effect: "seal" | "paper" | "stamp" | "fold") {
 
 function Envelope({ onOpen, label }: { onOpen: () => void; label: string }) {
   const [firstInitial = "X", secondInitial = "H"] = siteConfig.coupleInitials.split("&").map((initial) => initial.trim());
-  return <div className="story-envelope paper-texture" aria-label={label}><div className="story-envelope-back" /><div className="story-envelope-letter" aria-hidden="true"><span>Gửi em</span><i /><i /><i /></div><div className="story-envelope-front" /><div className="story-flap" /><button className="story-seal" type="button" onClick={onOpen} aria-label={label}><span>{firstInitial}</span><span>{secondInitial}</span></button></div>;
+  return <div className="story-envelope paper-texture" aria-label={label}><div className="story-envelope-back" /><div className="story-envelope-letter" aria-hidden="true"><span>Gửi em</span><i /><i /><i /></div><div className="story-envelope-front" /><div className="story-flap" /><button className="story-seal" type="button" onClick={onOpen} aria-label={label}><span className="story-seal-initials" aria-hidden="true"><b>{firstInitial}</b><b>{secondInitial}</b></span><span className="story-seal-orbit" aria-hidden="true">{sealOrbitText.split("").map((character, index) => <i key={`${character}-${index}`} style={{ "--orbit-angle": `${-40 + index * (360 / sealOrbitText.length)}deg` } as CSSProperties}>{character === " " ? "\u00a0" : character}</i>)}</span></button></div>;
 }
 
 function OpenLetterButton({ className, onOpen, reduceMotion }: { className: string; onOpen: () => void; reduceMotion: boolean | null }) {
@@ -56,6 +57,8 @@ export function StoryJourney({ onBegin, onEpilogue }: { onBegin: () => void; onE
   const [paperChapter, setPaperChapter] = useState(0);
   const [state, setState] = useState<AnimationState>("chapterIntro");
   const [completedChapters, setCompletedChapters] = useState<Set<number>>(() => new Set());
+  const [developingMemory, setDevelopingMemory] = useState<Letter["id"] | null>(null);
+  const developedMemories = useRef(new Set<Letter["id"]>());
   const reduceMotion = useReducedMotion();
   const chapterLetter = letters[chapter];
   const paperLetter = letters[paperChapter];
@@ -80,11 +83,23 @@ export function StoryJourney({ onBegin, onEpilogue }: { onBegin: () => void; onE
     };
   }, [state]);
 
+  useEffect(() => {
+    if (state !== "reading" || developingMemory !== paperLetter.id) return;
+    const finishDeveloping = window.setTimeout(() => setDevelopingMemory(null), 1700);
+    return () => window.clearTimeout(finishDeveloping);
+  }, [developingMemory, paperLetter.id, state]);
+
   const openLetter = () => {
     if (!canOpen) return;
     onBegin();
     playStorySound("seal");
     setPaperChapter(chapter);
+    if (!reduceMotion && !developedMemories.current.has(chapterLetter.id)) {
+      developedMemories.current.add(chapterLetter.id);
+      setDevelopingMemory(chapterLetter.id);
+    } else {
+      setDevelopingMemory(null);
+    }
     if (reduceMotion) {
       playStorySound("paper");
       setState("reading");
@@ -126,7 +141,7 @@ export function StoryJourney({ onBegin, onEpilogue }: { onBegin: () => void; onE
     <div className="story-stage">
       {isIntro && <svg className="story-time-thread" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="time-thread-gradient" x1="0%" x2="100%"><stop stopColor="#79abd5" /><stop offset="1" stopColor="#d98fa3" /></linearGradient></defs><path d={`M 942 300 C 780 270, 620 360, ${chapterLetter.id === "present" || chapterLetter.id === "old" ? 265 : 735} 305`} /></svg>}
       {isIntro && <ChapterIntro letter={chapterLetter} chapter={chapter} isIntro={isIntro} onOpen={openLetter} reduceMotion={reduceMotion} />}
-      <div className="story-sheet-shell"><article className="story-sheet paper-texture" aria-live="polite"><div className="story-sheet-content"><div className="story-sheet-meta"><span>THƯ SỐ {paperLetter.number}</span><span>{paperLetter.headerNote ?? paperLetter.subtitle}</span></div><div className="story-sheet-layout"><div className="story-copy"><p className="story-overline">{paperLetter.eyebrow}</p><h2>{paperLetter.title}</h2>{paperChapter === 1 && <p className="story-birthday">{paperLetter.birthdayLine ?? `Happy Birthday, ${siteConfig.girlfriendName.startsWith("[") ? "em" : siteConfig.girlfriendName}`}</p>}<div className="story-letter-body">{paperLetter.content.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}{paperLetter.accent && <p className="story-accent">{paperLetter.accent}</p>}{paperChapter === 2 && <div className="story-promises"><span>MỞ LẠI NGÀY <b>{siteConfig.nextBirthdayDisplay}</b></span>{promises.map((promise) => <p key={promise}>— {promise}</p>)}</div>}</div>{isFinal && paperLetter.finalQuote && <><blockquote className="story-final-quote">“{paperLetter.finalQuote}”</blockquote><div className="story-signature"><span>Yêu em,</span><b>{paperLetter.signature ?? "H."}</b><small>30 tháng 7, 2026</small></div></>}<div className="story-actions"><button className="story-next" type="button" onClick={closeLetter}>{isFinal ? "Khép lá thư cuối" : "Khép lá thư này"} <span>→</span></button></div></div><MemoryFrame letter={paperLetter} /></div></div></article></div>
+      <div className="story-sheet-shell"><article className="story-sheet paper-texture" aria-live="polite"><div className="story-sheet-content"><div className="story-sheet-meta"><span>THƯ SỐ {paperLetter.number}</span><span>{paperLetter.headerNote ?? paperLetter.subtitle}</span></div><div className="story-sheet-layout"><div className="story-copy"><p className="story-overline">{paperLetter.eyebrow}</p><h2>{paperLetter.title}</h2>{paperChapter === 1 && <p className="story-birthday">{paperLetter.birthdayLine ?? `Happy Birthday, ${siteConfig.girlfriendName.startsWith("[") ? "em" : siteConfig.girlfriendName}`}</p>}<div className="story-letter-body">{paperLetter.content.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}{paperLetter.accent && <p className="story-accent">{paperLetter.accent}</p>}{paperChapter === 2 && <div className="story-promises"><span>MỞ LẠI NGÀY <b>{siteConfig.nextBirthdayDisplay}</b></span>{promises.map((promise) => <p key={promise}>— {promise}</p>)}</div>}</div>{isFinal && paperLetter.finalQuote && <><blockquote className="story-final-quote">“{paperLetter.finalQuote}”</blockquote><div className="story-signature"><span>Yêu em,</span><b>{paperLetter.signature ?? "H."}</b><small>30 tháng 7, 2026</small></div></>}<div className="story-actions"><button className="story-next" type="button" onClick={closeLetter}>{isFinal ? "Khép lá thư cuối" : "Khép lá thư này"} <span>→</span></button></div></div><MemoryFrame letter={paperLetter} isDeveloping={isReading && developingMemory === paperLetter.id} /></div></div></article></div>
     </div>
   </section>;
 }
