@@ -585,15 +585,16 @@ html:has(.story--old),body:has(.story--old) { background:radial-gradient(circle 
   display:flex;
   flex-direction:column;
   align-items:center;
-  padding:clamp(1.1rem,2.1vw,1.65rem);
+  padding:clamp(2.2rem,3.4vw,2.8rem) clamp(1.1rem,2.1vw,1.65rem) clamp(1.1rem,2.1vw,1.65rem);
   border:1px solid rgba(203,151,171,.3);
   color:#a34c70;
   background:
     linear-gradient(90deg,rgba(255,255,255,.75),transparent 16% 84%,rgba(242,216,225,.28)),
     #fffaf8;
   box-shadow:0 9px 20px rgba(67,91,119,.14);
-  transform:translateY(24%);
+  transform:translateY(14%);
   transform-origin:50% 100%;
+  transition:transform .46s cubic-bezier(.22,1,.36,1),box-shadow .4s ease;
 }
 
 .story-envelope-letter:before {
@@ -604,14 +605,30 @@ html:has(.story--old),body:has(.story--old) { background:radial-gradient(circle 
 }
 
 .story-envelope-letter span,
+.story-envelope-letter strong,
 .story-envelope-letter i {
   position:relative;
   z-index:1;
 }
 
-.story-envelope-letter span {
+.story-envelope-letter strong {
   margin-bottom:clamp(.8rem,1.4vw,1.15rem);
   font:italic 500 clamp(1.15rem,1.8vw,1.55rem) var(--font-display),Georgia,serif;
+}
+
+.story-envelope-peek-line {
+  position:absolute !important;
+  top:2px;
+  left:50%;
+  width:max-content;
+  max-width:88%;
+  overflow:hidden;
+  color:rgba(139,76,101,.78);
+  font:500 clamp(.48rem,.72vw,.62rem)/1.05 var(--font-body),Arial,sans-serif;
+  letter-spacing:.025em;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  transform:translateX(-50%);
 }
 
 .story-envelope-letter i {
@@ -685,8 +702,8 @@ html:has(.story--old),body:has(.story--old) { background:radial-gradient(circle 
 }
 
 @keyframes envelope-letter-rise {
-  0% { transform:translateY(24%); }
-  28% { transform:translateY(9%); }
+  0% { transform:translateY(-13%); }
+  28% { transform:translateY(-18%); }
   100% { transform:translateY(-49%); }
 }
 
@@ -715,6 +732,38 @@ html:has(.story--old),body:has(.story--old) { background:radial-gradient(circle 
   .story--opening .story-envelope,
   .story--opening .story-open {
     animation:none;
+  }
+}
+
+/* A physical pre-open tease: the flap yields first, then the same inner sheet peeks out by about 10px. */
+.story--chapterIntro .story-flap,
+.story--closed .story-flap {
+  transform-origin:50% 0;
+  transition:transform .28s cubic-bezier(.22,1,.36,1),filter .28s ease;
+}
+
+.story--chapterIntro .story-envelope:hover .story-flap,
+.story--closed .story-envelope:hover .story-flap,
+.story--chapterIntro .story-envelope:focus-within .story-flap,
+.story--closed .story-envelope:focus-within .story-flap {
+  filter:brightness(1.025);
+  transform:translateY(-1px) rotateX(6deg);
+}
+
+.story--chapterIntro .story-envelope:hover .story-envelope-letter,
+.story--closed .story-envelope:hover .story-envelope-letter,
+.story--chapterIntro .story-envelope:focus-within .story-envelope-letter,
+.story--closed .story-envelope:focus-within .story-envelope-letter {
+  box-shadow:0 13px 24px rgba(67,91,119,.18);
+  transform:translateY(-13%);
+  transition-delay:.1s;
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .story--chapterIntro .story-flap,
+  .story--closed .story-flap,
+  .story-envelope-letter {
+    transition:none;
   }
 }
 

@@ -11,6 +11,12 @@ type AnimationState = "chapterIntro" | "closed" | "opening" | "reading";
 
 const timelineItems = ["Mới quen", "Hôm nay", "Một năm sau", "Mai này"] as const;
 const sealOrbitText = "From H, through every time.";
+const envelopePeekLines: Record<Letter["id"], string> = {
+  first: "Anh vẫn nhớ ngày ấy…",
+  present: "Chúc mừng sinh nhật em…",
+  future: "Hẹn chúng ta một năm sau…",
+  old: "Mình vẫn chọn nhau đến cuối cùng…",
+};
 
 function MemoryFrame({ letter, isDeveloping }: { letter: Letter; isDeveloping: boolean }) {
   const isPhotoMemory = letter.id === "first" || letter.id === "present" || letter.id === "future" || letter.id === "old";
@@ -21,9 +27,9 @@ function playStorySound(effect: "seal" | "paper" | "stamp" | "fold") {
   window.dispatchEvent(new CustomEvent("story-sfx", { detail: effect }));
 }
 
-function Envelope({ onOpen, label }: { onOpen: () => void; label: string }) {
+function Envelope({ onOpen, label, peekLine }: { onOpen: () => void; label: string; peekLine: string }) {
   const [firstInitial = "X", secondInitial = "H"] = siteConfig.coupleInitials.split("&").map((initial) => initial.trim());
-  return <div className="story-envelope paper-texture" aria-label={label}><div className="story-envelope-back" /><div className="story-envelope-letter" aria-hidden="true"><span>Gửi em</span><i /><i /><i /></div><div className="story-envelope-front" /><div className="story-flap" /><button className="story-seal" type="button" onClick={onOpen} aria-label={label}><span className="story-seal-initials" aria-hidden="true"><b>{firstInitial}</b><b>{secondInitial}</b></span><span className="story-seal-orbit" aria-hidden="true">{sealOrbitText.split("").map((character, index) => <i key={`${character}-${index}`} style={{ "--orbit-angle": `${-40 + index * (360 / sealOrbitText.length)}deg` } as CSSProperties}>{character === " " ? "\u00a0" : character}</i>)}</span></button></div>;
+  return <div className="story-envelope paper-texture" aria-label={label}><div className="story-envelope-back" /><div className="story-envelope-letter" aria-hidden="true"><span className="story-envelope-peek-line">{peekLine}</span><strong>Gửi em</strong><i /><i /><i /></div><div className="story-envelope-front" /><div className="story-flap" /><button className="story-seal" type="button" onClick={onOpen} aria-label={label}><span className="story-seal-initials" aria-hidden="true"><b>{firstInitial}</b><b>{secondInitial}</b></span><span className="story-seal-orbit" aria-hidden="true">{sealOrbitText.split("").map((character, index) => <i key={`${character}-${index}`} style={{ "--orbit-angle": `${-40 + index * (360 / sealOrbitText.length)}deg` } as CSSProperties}>{character === " " ? "\u00a0" : character}</i>)}</span></button></div>;
 }
 
 function OpenLetterButton({ className, onOpen, reduceMotion }: { className: string; onOpen: () => void; reduceMotion: boolean | null }) {
@@ -45,7 +51,7 @@ function ChapterIntro({ letter, chapter, isIntro, onOpen, reduceMotion }: { lett
         {letter.id === "future" && <p className="story-postmark">SEALED · {siteConfig.currentBirthdayDisplay} <b>—</b> OPEN · {siteConfig.nextBirthdayDisplay}</p>}
       </header>}
       <div className="story-envelope-group">
-        <Envelope onOpen={onOpen} label={`Mở ${letter.title}`} />
+        <Envelope onOpen={onOpen} label={`Mở ${letter.title}`} peekLine={envelopePeekLines[letter.id]} />
         {isIntro && <OpenLetterButton className="story-open" onOpen={onOpen} reduceMotion={reduceMotion} />}
       </div>
     </div>
