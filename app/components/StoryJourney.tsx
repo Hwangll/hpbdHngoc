@@ -8,7 +8,7 @@ import { VoiceNote } from "./VoiceNote";
 import { letters, promises, type Letter } from "../data/letters";
 import { siteConfig } from "../data/site-config";
 
-type AnimationState = "chapterIntro" | "closed" | "opening" | "reading";
+type AnimationState = "chapterIntro" | "closed" | "opening" | "reading" | "closing";
 
 const timelineItems = ["Mới quen", "Hôm nay", "Một năm sau", "Mai này"] as const;
 const sealOrbitText = "From H, through every time.";
@@ -67,10 +67,12 @@ export function StoryJourney({ onBegin, onEpilogue }: { onBegin: () => void; onE
   const [developingMemory, setDevelopingMemory] = useState<Letter["id"] | null>(null);
   const developedMemories = useRef(new Set<Letter["id"]>());
   const sheetRef = useRef<HTMLElement>(null);
+  const closingTimer = useRef<number | null>(null);
   const reduceMotion = useReducedMotion();
   const chapterLetter = letters[chapter];
   const paperLetter = letters[paperChapter];
   const isReading = state === "reading";
+  const isReadingSurface = isReading || state === "closing";
   const canOpen = state === "chapterIntro" || state === "closed";
   const isIntro = canOpen || state === "opening";
   const isFinal = paperChapter === letters.length - 1;
@@ -98,7 +100,7 @@ export function StoryJourney({ onBegin, onEpilogue }: { onBegin: () => void; onE
   }, [developingMemory, paperLetter.id, state]);
 
   useEffect(() => {
-    if (!isReading) {
+    if (!isReadingSurface) {
       setIsNearLetterEnd(false);
       return;
     }
@@ -122,7 +124,11 @@ export function StoryJourney({ onBegin, onEpilogue }: { onBegin: () => void; onE
       window.removeEventListener("scroll", updateEndCue);
       window.removeEventListener("resize", updateEndCue);
     };
-  }, [isReading, paperChapter]);
+  }, [isReadingSurface, paperChapter]);
+
+  useEffect(() => () => {
+    if (closingTimer.current !== null) window.clearTimeout(closingTimer.current);
+  }, []);
 
   const openLetter = () => {
     if (!canOpen) return;
@@ -149,22 +155,24 @@ export function StoryJourney({ onBegin, onEpilogue }: { onBegin: () => void; onE
     const nextCompletedChapters = new Set(completedChapters);
     nextCompletedChapters.add(paperChapter);
     setCompletedChapters(nextCompletedChapters);
-    if (isFinal) {
-      const hasCompletedJourney = nextCompletedChapters.size === letters.length;
-      const closingPause = hasCompletedJourney ? (reduceMotion ? 1200 : 1800) : 0;
-      window.setTimeout(onEpilogue, closingPause);
-      return;
-    }
-    const nextChapter = paperChapter + 1;
-    window.scrollTo({ top: 0, behavior: "auto" });
-    setChapter(nextChapter);
-    window.setTimeout(() => playStorySound("stamp"), 280);
-    setState("chapterIntro");
+    setState("closing");
+
+    closingTimer.current = window.setTimeout(() => {
+      if (isFinal) {
+        onEpilogue();
+        return;
+      }
+      const nextChapter = paperChapter + 1;
+      window.scrollTo({ top: 0, behavior: "auto" });
+      setChapter(nextChapter);
+      window.setTimeout(() => playStorySound("stamp"), 280);
+      setState("chapterIntro");
+    }, reduceMotion ? 120 : 680);
   };
 
   const goToChapter = (nextChapter: number) => { if (nextChapter === chapter) return; window.scrollTo({ top: 0, behavior: "auto" }); setChapter(nextChapter); setState("chapterIntro"); };
 
-  return <section className={`story story--${chapterLetter.id} story--${state} ${chapter === 0 ? "story--hero" : ""}`} aria-label="Bức thư xuyên thời gian">
+  return <section className={`story story--${chapterLetter.id} story--${state} ${state === "closing" ? "story--reading" : ""} ${chapter === 0 ? "story--hero" : ""}`} aria-label="Bức thư xuyên thời gian">
     <div className="story-light" aria-hidden="true" /><div className="story-grain" aria-hidden="true" /><div className="story-stars" aria-hidden="true"><i /><i /><i /><i /></div>
     {isIntro && <ChapterStageLighting chapter={chapterLetter.id} />}
     {isIntro && <ChapterAtmosphere atmosphere={chapterLetter.atmosphere} />}
