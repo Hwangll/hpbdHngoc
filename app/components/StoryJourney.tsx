@@ -55,6 +55,7 @@ export function StoryJourney({ onBegin, onEpilogue }: { onBegin: () => void; onE
   const [chapter, setChapter] = useState(0);
   const [paperChapter, setPaperChapter] = useState(0);
   const [state, setState] = useState<AnimationState>("chapterIntro");
+  const [completedChapters, setCompletedChapters] = useState<Set<number>>(() => new Set());
   const reduceMotion = useReducedMotion();
   const chapterLetter = letters[chapter];
   const paperLetter = letters[paperChapter];
@@ -95,7 +96,14 @@ export function StoryJourney({ onBegin, onEpilogue }: { onBegin: () => void; onE
   const closeLetter = () => {
     if (!isReading) return;
     playStorySound(isFinal ? "fold" : "paper");
-    if (isFinal) { onEpilogue(); return; }
+    const nextCompletedChapters = new Set(completedChapters);
+    nextCompletedChapters.add(paperChapter);
+    setCompletedChapters(nextCompletedChapters);
+    if (isFinal) {
+      const hasCompletedJourney = nextCompletedChapters.size === letters.length;
+      window.setTimeout(onEpilogue, hasCompletedJourney && !reduceMotion ? 1800 : 0);
+      return;
+    }
     const nextChapter = paperChapter + 1;
     window.scrollTo({ top: 0, behavior: "auto" });
     setChapter(nextChapter);
@@ -109,11 +117,12 @@ export function StoryJourney({ onBegin, onEpilogue }: { onBegin: () => void; onE
     <div className="story-light" aria-hidden="true" /><div className="story-grain" aria-hidden="true" /><div className="story-stars" aria-hidden="true"><i /><i /><i /><i /></div>
     {isIntro && <ChapterStageLighting chapter={chapterLetter.id} />}
     {isIntro && <ChapterAtmosphere atmosphere={chapterLetter.atmosphere} />}
-    <nav className="story-timeline" aria-label="Dòng thời gian">{timelineItems.map((item, index) => {
+    <nav className={`story-timeline ${completedChapters.size === letters.length ? "is-journey-complete" : ""}`} aria-label="Dòng thời gian">{timelineItems.map((item, index) => {
       const remainsActive = paperChapter === index && state === "reading";
       const isPreview = chapter === index && !remainsActive;
-      return <button key={item} type="button" aria-label={`Đến lá thư ${index + 1}: ${item}`} className={`${remainsActive ? "is-active" : ""} ${isPreview ? "is-preview" : ""}`} onClick={() => goToChapter(index)}><i /><span>0{index + 1}</span><b>{item}</b></button>;
-    })}</nav>
+      const isComplete = completedChapters.has(index);
+      return <button key={item} type="button" aria-label={`Đến lá thư ${index + 1}: ${item}${isComplete ? " — đã đọc" : ""}`} aria-current={remainsActive || isPreview ? "step" : undefined} className={`${remainsActive ? "is-active" : ""} ${isPreview ? "is-preview" : ""} ${isComplete ? "is-complete" : ""}`} onClick={() => goToChapter(index)}><i aria-hidden="true" /><span>0{index + 1}</span><b>{item}</b></button>;
+    })}<p className="story-timeline-complete" aria-live="polite">Bốn lá thư đã được gửi qua thời gian.</p></nav>
     <div className="story-stage">
       {isIntro && <svg className="story-time-thread" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="time-thread-gradient" x1="0%" x2="100%"><stop stopColor="#79abd5" /><stop offset="1" stopColor="#d98fa3" /></linearGradient></defs><path d={`M 942 300 C 780 270, 620 360, ${chapterLetter.id === "present" || chapterLetter.id === "old" ? 265 : 735} 305`} /></svg>}
       {isIntro && <ChapterIntro letter={chapterLetter} chapter={chapter} isIntro={isIntro} onOpen={openLetter} reduceMotion={reduceMotion} />}
